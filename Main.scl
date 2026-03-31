@@ -1,0 +1,18 @@
+import Std/Container
+
+let img = Container.Image({
+	name: "web",
+	containerfile: "Dockerfile",
+	context: ".",
+})
+
+let pod = Container.Pod({
+	name: "web",
+	containers: [{
+		image: img.fullname,
+	}],
+})
+
+pod.Port({
+	port: 80,
+})
