@@ -1,5 +1,9 @@
 import Std/Container
 
+import Std/DNS
+
+import Std/Time
+
 let img = Container.Image({
 	name: "web",
 	containerfile: "Dockerfile",
@@ -26,6 +30,12 @@ webHost.Port({
 	backends: [web],
 })
 
-webHost.InternetAddress({
+let addr = webHost.InternetAddress({
 	name: "internet",
+})
+
+DNS.ARecord({
+	name: "test",
+	ttl: Time.minute,
+	addresses: [addr.publicIp],
 })
