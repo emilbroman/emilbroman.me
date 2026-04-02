@@ -13,7 +13,7 @@ let img = Container.Image({
 })
 
 let ports = [for (i in List.range(5)) let pod = Container.Pod({
-	name: "web",
+	name: "web-{i}",
 	containers: [{
 		image: img.fullname,
 	}],
