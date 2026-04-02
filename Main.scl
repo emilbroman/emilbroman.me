@@ -20,11 +20,10 @@ let web = pod.Port({
 let webHost = Container.Host({
 	name: "web",
 })
-
-webHost.Port({
-	port: 80,
-	backends: [web],
-})
+// webHost.Port({
+// 	port: 80,
+// 	backends: [web],
+// })
 // webHost.InternetAddress({
 // 	name: "internet",
 // })
