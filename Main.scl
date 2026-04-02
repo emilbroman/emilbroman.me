@@ -35,7 +35,7 @@ let addr = webHost.InternetAddress({
 })
 
 DNS.ARecord({
-	name: "test",
+	name: "www",
 	ttl: Time.minute,
 	addresses: [addr.publicIp],
 })
