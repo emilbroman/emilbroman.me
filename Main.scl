@@ -25,7 +25,6 @@ webHost.Port({
 	port: 80,
 	backends: [web],
 })
-
-webHost.InternetAddress({
-	name: "internet",
-})
+// webHost.InternetAddress({
+// 	name: "internet",
+// })
