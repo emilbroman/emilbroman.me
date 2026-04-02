@@ -1,5 +1,7 @@
 import Std/Container
 
+import Std/List
+
 import Std/DNS
 
 import Std/Time
@@ -10,16 +12,15 @@ let img = Container.Image({
 	context: ".",
 })
 
-let pod = Container.Pod({
+let ports = [for (i in List.range(5)) let pod = Container.Pod({
 	name: "web",
 	containers: [{
 		image: img.fullname,
 	}],
-})
-
-let web = pod.Port({
+});
+pod.Port({
 	port: 80,
-})
+})]
 
 let webHost = Container.Host({
 	name: "web",
@@ -27,7 +28,7 @@ let webHost = Container.Host({
 
 webHost.Port({
 	port: 80,
-	backends: [web],
+	backends: ports,
 })
 
 let addr = webHost.InternetAddress({
