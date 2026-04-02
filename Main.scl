@@ -13,7 +13,7 @@ let pod = Container.Pod({
 	}],
 })
 
-let web = pod.Port({
+pod.Port({
 	port: 80,
 })
 // let webHost = Container.Host({
