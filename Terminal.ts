@@ -86,7 +86,7 @@ export class Terminal {
 				"╚═╝┴ ┴┴┴─┘  ╚═╝┴└─└─┘┴ ┴┴ ┴┘└┘\n\n",
 
 			{ color: Color.Gray, bold: false },
-			"I'm a Software Engineering Contractor. ",
+			"I'm a Software Engineering Contractor, dude. ",
 			"I have more than ",
 			{ color: Color.White, bold: true },
 			`${yearsOfExperience} years of experience`,
