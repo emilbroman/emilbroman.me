@@ -8,8 +8,8 @@ import Std/Time
 
 let img = Container.Image({
 	name: "web",
-	containerfile: "Dockerfile",
-	context: ".",
+	containerfile: /Dockerfile,
+	context: /,
 })
 
 let ports = [for (i in List.range(5)) let pod = Container.Pod({
