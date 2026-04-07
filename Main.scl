@@ -52,4 +52,6 @@ SimpleService({
 	name: "web",
 	context: /,
 	containerfile: /Dockerfile,
+	replicas: 3,
+	publicDomain: "www",
 })
