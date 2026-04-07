@@ -20,17 +20,21 @@ let SimpleService = fn(opts: SimpleServiceOptions)
 		context: opts.context,
 	});
 	let port = Option.default(opts.port, 80);
+	let replicas = Option.default(opts.replicas, 1);
 	let pods = [
-		for (i in List.range(Option.default(opts.replicas, 1)))
+		for (i in List.range(replicas))
 			let pod = Container.Pod({
-				name: opts.name,
+				name: if (replicas == 1) opts.name else "{opts.name}-{i}",
 				containers: [{ image: img.fullname }],
 			});
 			let podPort = pod.Port({ port });
 			{ pod, podPort },
 	];
 	let host = Container.Host({ name: opts.name });
-	let hostPort = host.Port({ port, backends: [for (p in pods) p.podPort] });
+	let hostPort = host.Port({
+		port,
+		backends: [for (p in pods) p.podPort],
+	});
 	{
 		img,
 		pods,
