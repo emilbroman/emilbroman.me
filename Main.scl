@@ -41,7 +41,7 @@ let SimpleService = fn(opts: SimpleServiceOptions)
 		hostPort,
 		public: Option.map(
 			opts.publicDomain,
-			fn(domain: Str)
+			fn(domain)
 				let addr = host.InternetAddress({ name: "{opts.name}-{domain}" });
 				let dnsRecord = DNS.ARecord({
 					name: domain,
