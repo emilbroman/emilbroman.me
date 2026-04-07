@@ -1,42 +1,55 @@
 import Std/Container
-
 import Std/List
-
 import Std/DNS
-
 import Std/Time
+import Std/Option
 
-let img = Container.Image({
+type SimpleServiceOptions {
+	name: Str,
+	context: Path,
+	containerfile: Path,
+	port: Int?,
+	replicas: Int?,
+	publicDomain: Str?,
+}
+
+let SimpleService = fn(opts: SimpleServiceOptions)
+	let img = Container.Image({
+		name: opts.name,
+		containerfile: opts.containerfile,
+		context: opts.context,
+	});
+	let port = Option.default(opts.port, 80);
+	let pods = [
+		for (i in List.range(Option.default(opts.replicas, 1)))
+			let pod = Container.Pod({
+				name: opts.name,
+				containers: [{ image: img.fullname }],
+			});
+			let podPort = pod.Port({ port });
+			{ pod, podPort },
+	];
+	let host = Container.Host({ name: opts.name });
+	let hostPort = host.Port({ port, backends: [for (p in pods) p.podPort] });
+	{
+		img,
+		pods,
+		hostPort,
+		public: Option.map(
+			opts.publicDomain,
+			fn(domain: Str)
+				let addr = host.InternetAddress({ name: "{opts.name}-{domain}" });
+				let dnsRecord = DNS.ARecord({
+					name: domain,
+					ttl: Time.minute,
+					addresses: [addr.publicIp],
+				});
+				{ addr },
+		),
+	}
+
+SimpleService({
 	name: "web",
-	containerfile: /Dockerfile,
 	context: /,
-})
-
-let ports = [for (i in List.range(5)) let pod = Container.Pod({
-	name: "web-{i}",
-	containers: [{
-		image: img.fullname,
-	}],
-});
-pod.Port({
-	port: 80,
-})]
-
-let webHost = Container.Host({
-	name: "web",
-})
-
-webHost.Port({
-	port: 80,
-	backends: ports,
-})
-
-let addr = webHost.InternetAddress({
-	name: "internet",
-})
-
-DNS.ARecord({
-	name: "www2",
-	ttl: Time.minute,
-	addresses: [addr.publicIp],
+	containerfile: /Dockerfile,
 })
