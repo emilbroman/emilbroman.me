@@ -3,6 +3,7 @@ import Std/List
 import Std/DNS
 import Std/Time
 import Std/Option
+import Test/MyProject/Main
 
 type SimpleServiceOptions {
 	name: Str,
@@ -53,7 +54,7 @@ let SimpleService = fn(opts: SimpleServiceOptions)
 	}
 
 SimpleService({
-	name: "web",
+	name: "web-{Main.pod.name}",
 	context: /,
 	containerfile: /Dockerfile,
 	replicas: 3,
