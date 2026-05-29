@@ -26,6 +26,6 @@ zone.AAAARecord({
 	addresses: [pod.address],
 })
 
-HTTP.Get({
-	url: "http://[{pod.address}]/index.json",
-})
+//HTTP.Get({
+	//url: "http://[{pod.address}]/index.json",
+//})
