@@ -6,9 +6,11 @@ let img = Container.Image({
 	containerfile: ./Dockerfile,
 })
 
-Container.Pod({
+let pod = Container.Pod({
 	name: "web",
 	containers: [{
 		image: img.fullname,
 	}],
 })
+
+pod.Port({ port: 80 })
