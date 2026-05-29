@@ -1,7 +1,14 @@
 import Std/Container
 
-Container.Image({
+let img = Container.Image({
 	name: "web",
 	context: /,
 	containerfile: ./Dockerfile,
+})
+
+Container.Pod({
+	name: "web",
+	containers: [{
+		image: img.fullname,
+	}],
 })
