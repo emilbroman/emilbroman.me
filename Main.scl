@@ -1,62 +1,7 @@
 import Std/Container
-import Std/List
-import Std/DNS
-import Std/Time
-import Std/Option
-import Test/MyProject/Main
 
-type SimpleServiceOptions {
-	name: Str,
-	context: Path,
-	containerfile: Path,
-	port: Int?,
-	replicas: Int?,
-	publicDomain: Str?,
-}
-
-let SimpleService = fn(opts: SimpleServiceOptions)
-	let img = Container.Image({
-		name: opts.name,
-		containerfile: opts.containerfile,
-		context: opts.context,
-	});
-	let port = Option.default(opts.port, 80);
-	let replicas = Option.default(opts.replicas, 1);
-	let pods = [
-		for (i in List.range(replicas))
-			let pod = Container.Pod({
-				name: if (replicas == 1) opts.name else "{opts.name}-{i}",
-				containers: [{ image: img.fullname }],
-			});
-			let podPort = pod.Port({ port });
-			{ pod, podPort },
-	];
-	let host = Container.Host({ name: opts.name });
-	let hostPort = host.Port({
-		port,
-		backends: [for (p in pods) p.podPort],
-	});
-	{
-		img,
-		pods,
-		hostPort,
-		public: Option.map(
-			opts.publicDomain,
-			fn(domain)
-				let addr = host.InternetAddress({ name: "{opts.name}-{domain}" });
-				let dnsRecord = DNS.ARecord({
-					name: domain,
-					ttl: Time.minute,
-					addresses: [addr.publicIp],
-				});
-				{ addr },
-		),
-	}
-
-SimpleService({
-	name: "web-{Main.pod.name}",
+Container.Image({
+	name: "web",
 	context: /,
-	containerfile: /Dockerfile,
-	replicas: 3,
-	publicDomain: "www",
+	containerfile: ./Dockerfile,
 })

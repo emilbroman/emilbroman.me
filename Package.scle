@@ -3,7 +3,5 @@ import Std/Package
 Package.Manifest
 
 {
-	dependencies: #{
-		"Test/MyProject": "main",
-	},
+	dependencies: #{},
 }
