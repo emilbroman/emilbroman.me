@@ -15,7 +15,7 @@ let pod = Container.Pod({
 	}],
 })
 
-pod.Port({ port: 80 })
+pod.Port({ port: 80, public: true })
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
