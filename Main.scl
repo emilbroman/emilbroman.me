@@ -1,5 +1,6 @@
 import Std/Container
 import Std/DNS
+import Std/HTTP
 
 let img = Container.Image({
 	name: "web",
@@ -23,4 +24,8 @@ let zone = DNS.Zone({
 zone.AAAARecord({
 	name: "@",
 	addresses: [pod.address],
+})
+
+HTTP.Get({
+	url: "http://[{pod.address}]/index.json",
 })
