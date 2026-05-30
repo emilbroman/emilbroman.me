@@ -13,6 +13,7 @@ let pods = [
 	for (i in List.range(10))
 	Container.Pod({
 		name: "web-{i + 1}",
+		region: if (i >= 5) "oregon" else "stockholm",
 		containers: [{
 			image: img.fullname,
 		}],
