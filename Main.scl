@@ -3,6 +3,7 @@ import Std/DNS
 import Std/HTTP
 import Std/List
 
+// image
 let img = Container.Image({
 	name: "web",
 	context: /,
