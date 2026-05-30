@@ -1,6 +1,7 @@
 import Std/Container
 import Std/DNS
 import Std/HTTP
+import Std/List
 
 let img = Container.Image({
 	name: "web",
@@ -8,14 +9,17 @@ let img = Container.Image({
 	containerfile: ./Dockerfile,
 })
 
-let pod = Container.Pod({
-	name: "web",
-	containers: [{
-		image: img.fullname,
-	}],
-})
+let pods = [
+	for (i in List.range(10))
+	Container.Pod({
+		name: "web-{i}",
+		containers: [{
+			image: img.fullname,
+		}],
+	})
+]
 
-pod.Port({ port: 80, public: true })
+List.map(pods, fn(pod) pod.Port({ port: 80, public: true }))
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
@@ -23,9 +27,5 @@ let zone = DNS.Zone({
 
 zone.AAAARecord({
 	name: "@",
-	addresses: [pod.address],
+	addresses: [for (pod in pods) pod.address],
 })
-
-//HTTP.Get({
-	//url: "http://[{pod.address}]/index.json",
-//})
