@@ -14,7 +14,7 @@ let pods = [
 	for (i in List.range(10))
 	Container.Pod({
 		name: "web-{i + 1}",
-		region: if (i >= 5) "oregon" else "stockholm",
+		//region: if (i >= 5) "oregon" else "stockholm",
 		containers: [{
 			image: img.fullname,
 		}],
@@ -22,7 +22,7 @@ let pods = [
 ]
 
 List.map(pods, fn(pod) [
-	pod.Port({ port: 80, public: true }),
+	pod.Port({ port: 80, public: true }) as Any,
 	pod.Port({ port: 443, public: true }),
 ])
 
