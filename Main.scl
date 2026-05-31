@@ -33,8 +33,7 @@ let pods = [
 	})
 ]
 
-List.map(pods, fn(pod)
-	pod.Port({ port: 80 }))
+//List.map(pods, fn(pod) pod.Port({ port: 80 }))
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
