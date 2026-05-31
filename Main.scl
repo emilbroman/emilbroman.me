@@ -33,7 +33,6 @@ let pods = [
 	})
 ]
 
-List.map(pods, fn(pod) pod.Port({ port: 80 }))
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
@@ -42,7 +41,9 @@ let zone = DNS.Zone({
 let caddyPod = Container.Pod({
 	name: "caddy",
 	env: #{
-		"UPSTREAMS": Str.join([for (pod in pods) "[{pod.innerAddress}]:80"], " ")
+		"UPSTREAMS": Str.join([for (pod in pods)
+			pod.Port({ port: 80 }).innerAddress
+		], " ")
 	},
 	containers: [{
 		image: caddy.fullname
