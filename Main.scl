@@ -43,7 +43,7 @@ let caddyPod = Container.Pod({
 	name: "caddy",
 	env: #{
 		"UPSTREAMS": Str.join([for (pod in pods)
-			Option.unwrap(pod.Port({ port: 80, public: true }).innerAddress)
+			Option.unwrap(pod.Port({ port: 80 }).innerAddress)
 		], " ")
 	},
 	containers: [{
