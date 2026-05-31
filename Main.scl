@@ -16,6 +16,11 @@ let caddy = Container.Image({
 	containerfile: ./Dockerfile.caddy,
 })
 
+let network = Container.Network({
+	name: "web",
+	cidr: "192.168.0.0/24"
+})
+
 let pods = [
 	for (i in List.range(10))
 	Container.Pod({
@@ -24,6 +29,7 @@ let pods = [
 		containers: [{
 			image: img.fullname,
 		}],
+		network,
 	})
 ]
 
@@ -37,11 +43,12 @@ let zone = DNS.Zone({
 let caddyPod = Container.Pod({
 	name: "caddy",
 	env: #{
-		"UPSTREAMS": Str.join([for (pod in pods) "[{pod.address}]:80"], " ")
+		"UPSTREAMS": Str.join([for (pod in pods) "[{pod.innerAddress}]:80"], " ")
 	},
 	containers: [{
 		image: caddy.fullname
-	}]
+	}],
+	network
 })
 
 caddyPod.Port({ port: 80, public: true })
