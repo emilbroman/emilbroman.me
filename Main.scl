@@ -2,6 +2,7 @@ import Std/Container
 import Std/DNS
 import Std/HTTP
 import Std/List
+import Std/Str
 
 // image
 let img = Container.Image({
