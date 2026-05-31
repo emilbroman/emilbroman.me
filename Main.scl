@@ -3,6 +3,7 @@ import Std/DNS
 import Std/HTTP
 import Std/List
 import Std/Str
+import Std/Option
 
 // image
 let img = Container.Image({
@@ -42,7 +43,7 @@ let caddyPod = Container.Pod({
 	name: "caddy",
 	env: #{
 		"UPSTREAMS": Str.join([for (pod in pods)
-			pod.Port({ port: 80 }).innerAddress
+			Option.unwrap(pod.Port({ port: 80 }).innerAddress)
 		], " ")
 	},
 	containers: [{
