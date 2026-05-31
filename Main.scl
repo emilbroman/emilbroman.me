@@ -9,12 +9,16 @@ let img = Container.Image({
 	context: /,
 	containerfile: ./Dockerfile,
 })
+let caddy = Container.Image({
+	name: "caddy",
+	context: /,
+	containerfile: ./Dockerfile.caddy,
+})
 
 let pods = [
-	//for (i in List.range(10))
+	for (i in List.range(10))
 	Container.Pod({
-		//name: "web-{i + 1}",
-		name: "web",
+		name: "web-{i + 1}",
 		//region: if (i >= 5) "oregon" else "stockholm",
 		containers: [{
 			image: img.fullname,
@@ -22,16 +26,27 @@ let pods = [
 	})
 ]
 
-List.map(pods, fn(pod) [
-	pod.Port({ port: 80, public: true }) as Any,
-	pod.Port({ port: 443, public: true }),
-])
+List.map(pods, fn(pod)
+	pod.Port({ port: 80 }))
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
 })
 
+let caddyPod = Container.Pod({
+	name: "caddy",
+	env: #{
+		"UPSTREAMS": Str.join([for (pod in pods) "[{pod.address}]:80"], " ")
+	},
+	containers: [{
+		image: caddy.fullname
+	}]
+})
+
+caddyPod.Port({ port: 80, public: true })
+caddyPod.Port({ port: 443, public: true })
+
 zone.AAAARecord({
 	name: "@",
-	addresses: [for (pod in pods) pod.address],
+	addresses: [caddyPod.address],
 })
