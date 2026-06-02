@@ -1,3 +1,3 @@
-http://skyr.emilbroman.me {
+skyr.emilbroman.me {
   reverse_proxy {$UPSTREAMS}
 }
