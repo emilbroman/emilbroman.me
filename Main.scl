@@ -48,8 +48,15 @@ let caddyPod = Container.Pod({
 	},
 	containers: [{
 		image: caddy.fullname
+		mounts: #{
+		  "/data": {
+		    volume: Container.PersistentVolume({
+			    name: "caddy-data",
+		    })
+		  }
+		}
 	}],
-	network
+	network,
 })
 
 caddyPod.Port({ port: 80, public: true })
