@@ -4,17 +4,18 @@ import Std/HTTP
 import Std/List
 import Std/Str
 import Std/Option
+import Std/Path
 
 // image
 let img = Container.Image({
 	name: "web",
 	context: /,
-	containerfile: ./Dockerfile,
+	containerfile: Path.read(./Dockerfile),
 })
 let caddy = Container.Image({
 	name: "caddy",
 	context: /,
-	containerfile: ./Dockerfile.caddy,
+	containerfile: Path.read(./Dockerfile.caddy),
 })
 
 let network = Container.Network({
