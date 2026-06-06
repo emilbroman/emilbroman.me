@@ -5,6 +5,7 @@ import Std/List
 import Std/Str
 import Std/Option
 import Std/Path
+import Std/Rollout
 
 // image
 let img = Container.Image({
@@ -23,8 +24,11 @@ let network = Container.Network({
 	cidr: "192.168.0.0/24"
 })
 
-let pods = [
-	for (i in List.range(10))
+let rs = Rollout.ReplicaSet({
+  name: "web",
+  strategy: Rollout.oneAtATime,
+  forEach: List.range(10),
+  replica: fn(i)
 	Container.Pod({
 		name: "web-{i + 1}",
 		//region: if (i >= 5) "oregon" else "stockholm",
@@ -33,8 +37,9 @@ let pods = [
 		}],
 		network,
 	})
-]
+})	
 
+let pods = rs.replicas
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
