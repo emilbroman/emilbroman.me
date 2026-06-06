@@ -15,8 +15,8 @@ let img = Container.Image({
 })
 let caddy = Container.Image({
 	name: "caddy",
-	context: /,
-	containerfile: Path.read(./Dockerfile.caddy),
+	context: ./caddy,
+	containerfile: Path.read(./caddy/Dockerfile.caddy),
 })
 
 let network = Container.Network({
