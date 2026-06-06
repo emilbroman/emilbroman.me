@@ -29,17 +29,17 @@ let rs = Rollout.ReplicaSet({
   strategy: Rollout.oneAtATime,
   forEach: List.range(10),
   replica: fn(i)
-	Container.Pod({
+	let pod = Container.Pod({
 		name: "web-{i + 1}",
 		//region: if (i >= 5) "oregon" else "stockholm",
 		containers: [{
 			image: img.fullname,
 		}],
 		network,
-	})
+	});
+	let port = pod.Port({ port: 80 });
+	port.innerAddress
 })	
-
-let pods = rs.replicas
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
@@ -48,9 +48,7 @@ let zone = DNS.Zone({
 let caddyPod = Container.Pod({
 	name: "caddy",
 	env: #{
-		"UPSTREAMS": Str.join([for (pod in pods)
-			Option.unwrap(pod.Port({ port: 80 }).innerAddress)
-		], " ")
+		"UPSTREAMS": Str.join(rs.replicas, " ")
 	},
 	containers: [{
 		image: caddy.fullname
