@@ -26,7 +26,7 @@ let network = Container.Network({
 
 let rs = Rollout.ReplicaSet({
   name: "web",
-  strategy: Rollout.oneAtATime,
+  strategy: Rollout.rolling({}),
   forEach: List.range(10),
   replica: fn(i)
 	let pod = Container.Pod({
