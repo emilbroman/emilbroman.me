@@ -36,6 +36,9 @@ let rs = Rollout.ReplicaSet({
 			image: img.fullname,
 			cpu: 300,
 			memory: 300 * 1024 * 1024,
+			mounts: #{
+			  "/var/cache": Container.ephemeralVolume({})
+			},
 		}],
 		network,
 	});
