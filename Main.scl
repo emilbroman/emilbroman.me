@@ -38,8 +38,11 @@ let rs = Rollout.ReplicaSet({
 			memory: 300 * 1024 * 1024,
 			mounts: #{
 				"/var/cache/nginx": {
-					volume:	Container.ephemeralVolume({}),
-				}	
+					volume:	Container.ephemeralVolume({}),	
+				},
+				"/run": {
+					volume:	Container.ephemeralVolume({}),	
+				}
 			},
 		}],
 		network,
