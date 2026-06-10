@@ -37,7 +37,7 @@ let rs = Rollout.ReplicaSet({
 			cpu: 300,
 			memory: 300 * 1024 * 1024,
 			mounts: #{
-				"/var/cache": {
+				"/var/cache/nginx/client_temp": {
 					volume:	Container.ephemeralVolume({}),
 				}	
 			},
