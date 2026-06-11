@@ -34,8 +34,8 @@ let rs = Rollout.ReplicaSet({
 		//region: if (i >= 5) "oregon" else "stockholm",
 		containers: [{
 			image: img.fullname,
-			cpu: 300,
-			memory: 300 * 1024 * 1024,
+			cpu: 50,
+			memory: 10 * 1024 * 1024,
 			mounts: #{
 				"/var/cache/nginx": {
 					volume:	Container.ephemeralVolume({}),	
@@ -70,8 +70,8 @@ let caddyPod = Container.Pod({
 		    })
 		  }
 		},
-		cpu: 300,
-		memory: 300 * 1024 * 1024,
+		cpu: 20,
+		memory: 20 * 1024 * 1024,
 	}],
 	network,
 })
