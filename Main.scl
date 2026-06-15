@@ -60,10 +60,12 @@ let zone = DNS.Zone({
 
 let internetAddress = Container.InternetAddress({
 	name: "ingress",
+	region: "oregon",
 })
 
 let caddyPod = Container.Pod({
 	internetAddress,
+	region: "oregon",
 	name: "caddy",
 	env: #{
 		"UPSTREAMS": Str.join(rs.replicas, " "),
