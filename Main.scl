@@ -13,6 +13,7 @@ let img = Container.Image({
 	context: /,
 	containerfile: Path.read(./Dockerfile),
 })
+
 let caddy = Container.Image({
 	name: "caddy",
 	context: ./caddy,
@@ -21,54 +22,61 @@ let caddy = Container.Image({
 
 let network = Container.Network({
 	name: "web",
-	cidr: "192.168.0.0/24"
+	cidr: "192.168.0.0/24",
 })
 
 let rs = Rollout.ReplicaSet({
-  name: "web",
-  strategy: Rollout.rolling({}),
-  forEach: List.range(5),
-  replica: fn(i)
-	let pod = Container.Pod({
-		name: "web-{i + 1}",
-		//region: if (i >= 5) "oregon" else "stockholm",
-		containers: [{
-			image: img.fullname,
-			cpu: 50,
-			memory: 10 * 1024 * 1024,
-			mounts: #{
-				"/var/cache/nginx": {
-					volume:	Container.ephemeralVolume({}),	
+	name: "web",
+	strategy: Rollout.rolling({}),
+	forEach: List.range(5),
+	replica: fn(i)
+		let pod = Container.Pod({
+			name: "web-{i + 1}",
+			//region: if (i >= 5) "oregon" else "stockholm",
+
+
+			containers: [{
+				image: img.fullname,
+				cpu: 50,
+				memory: 10 * 1024 * 1024,
+				mounts: #{
+					"/var/cache/nginx": {
+						volume: Container.ephemeralVolume({}),
+					},
+					"/run": {
+						volume: Container.ephemeralVolume({}),
+					},
 				},
-				"/run": {
-					volume:	Container.ephemeralVolume({}),	
-				}
-			},
-		}],
-		network,
-	});
-	let port = pod.Port({ port: 80 });
-	Option.unwrap(port.innerAddress)
-})	
+			}],
+			network,
+		});
+		let port = pod.Port({ port: 80 });
+		Option.unwrap(port.innerAddress),
+})
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
 })
 
+let internetAddress = Container.InternetAddress({
+	name: "ingress",
+})
+
 let caddyPod = Container.Pod({
+	internetAddress,
 	name: "caddy",
 	env: #{
-		"UPSTREAMS": Str.join(rs.replicas, " ")
+		"UPSTREAMS": Str.join(rs.replicas, " "),
 	},
 	containers: [{
-		image: caddy.fullname
+		image: caddy.fullname,
 		mounts: #{
-		  "/data": {
-		    volume: Container.PersistentVolume({
-			    name: "caddy-data",
-			    size: 1024 * 1024 * 20
-		    })
-		  }
+			"/data": {
+				volume: Container.PersistentVolume({
+					name: "caddy-data",
+					size: 1024 * 1024 * 20,
+				}),
+			},
 		},
 		cpu: 20,
 		memory: 20 * 1024 * 1024,
@@ -77,9 +85,15 @@ let caddyPod = Container.Pod({
 })
 
 caddyPod.Port({ port: 80, public: true })
+
 caddyPod.Port({ port: 443, public: true })
 
 zone.AAAARecord({
 	name: "@",
 	addresses: [caddyPod.address],
+})
+
+zone.ARecord({
+	name: "@",
+	addresses: [internetAddress.address],
 })
