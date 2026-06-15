@@ -58,13 +58,11 @@ let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
 })
 
-let internetAddress = Container.InternetAddress({
-	name: "ingress",
-	region: "oregon",
-})
-
+// let internetAddress = Container.InternetAddress({
+// 	name: "ingress",
+// 	region: "oregon",
+// })
 let caddyPod = Container.Pod({
-	internetAddress,
 	region: "oregon",
 	name: "caddy",
 	env: #{
@@ -94,8 +92,8 @@ zone.AAAARecord({
 	name: "@",
 	addresses: [caddyPod.address],
 })
-
-zone.ARecord({
-	name: "@",
-	addresses: [internetAddress.address],
-})
+// internetAddress,
+// zone.ARecord({
+// 	name: "@",
+// 	addresses: [internetAddress.address],
+// })
