@@ -73,6 +73,7 @@ let caddyPod = Container.Pod({
 		mounts: #{
 			"/data": {
 				volume: Container.PersistentVolume({
+					region: "oregon",
 					name: "caddy-data",
 					size: 1024 * 1024 * 20,
 				}),
