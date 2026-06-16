@@ -61,6 +61,7 @@ let zone = DNS.Zone({
 zone.ARecord({
 	name: "int.www",
 	addresses: [for (replica in rs.replicas) replica.address],
+	ttl: {},
 })
 
 let internetAddress = Container.InternetAddress({
