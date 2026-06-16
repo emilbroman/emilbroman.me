@@ -1,3 +1,9 @@
 skyr.emilbroman.me {
-  reverse_proxy {$UPSTREAMS}
+  reverse_proxy {
+    dynamic a {
+      name int.www.skyr.emilbroman.me
+      port 80
+      refresh 5s
+    }
+  }
 }

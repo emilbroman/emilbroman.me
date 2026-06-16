@@ -51,11 +51,16 @@ let rs = Rollout.ReplicaSet({
 			network,
 		});
 		let port = pod.Port({ port: 80 });
-		Option.unwrap(port.innerAddress),
+		{ address: Option.unwrap(pod.innerAddress), port: port.port },
 })
 
 let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
+})
+
+zone.ARecord({
+	name: "int.www",
+	addresses: [for (replica in rs.replicas) replica.address],
 })
 
 let internetAddress = Container.InternetAddress({
@@ -67,9 +72,6 @@ let caddyPod = Container.Pod({
 	region: "oregon",
 	name: "caddy",
 	internetAddress,
-	env: #{
-		"UPSTREAMS": Str.join(rs.replicas, " "),
-	},
 	containers: [{
 		image: caddy.fullname,
 		mounts: #{
