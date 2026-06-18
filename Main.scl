@@ -51,7 +51,7 @@ let rs = Rollout.ReplicaSet({
 			networks: #{ "net0": network },
 		});
 		let port = pod.Port({ port: 80 });
-		{ address: Option.unwrap(pod.innerAddress), port: port.port },
+		{ address: Option.unwrap(pod.networkAddresses["net0"]), port: port.port },
 })
 
 let zone = DNS.Zone({
