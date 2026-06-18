@@ -69,37 +69,53 @@ let internetAddress = Container.InternetAddress({
 	region: "oregon",
 })
 
-let caddyPod = Container.Pod({
-	region: "oregon",
-	name: "caddy",
-	internetAddress,
-	containers: [{
-		image: caddy.fullname,
-		mounts: #{
-			"/data": {
-				volume: Container.PersistentVolume({
-					region: "oregon",
-					name: "caddy-data",
-					size: 1024 * 1024 * 20,
-				}),
-			},
-		},
-		cpu: 20,
-		memory: 20 * 1024 * 1024,
-	}],
-	network,
-})
+let edges: [{
+	internetAddress: Container.InternetAddress?,
+	region: Str,
+	dns: Str,
+}] = [
+	{
+		internetAddress,
+		region: "oregon",
+		dns: "us",
+	},
+	{
+		region: "stockholm",
+		dns: "@",
+	},
+]
 
-caddyPod.Port({ port: 80, public: true })
-
-caddyPod.Port({ port: 443, public: true })
-
-zone.AAAARecord({
-	name: "@",
-	addresses: [caddyPod.address],
-})
-
-zone.ARecord({
-	name: "@",
-	addresses: [internetAddress.address],
-})
+[
+	for (edge in edges)
+		let caddyPod = Container.Pod({
+			region: edge.region,
+			name: "caddy",
+			internetAddress,
+			containers: [{
+				image: caddy.fullname,
+				mounts: #{
+					"/data": {
+						volume: Container.PersistentVolume({
+							region: "oregon",
+							name: "caddy-data",
+							size: 1024 * 1024 * 20,
+						}),
+					},
+				},
+				cpu: 20,
+				memory: 20 * 1024 * 1024,
+			}],
+			network,
+		});
+		let _ = caddyPod.Port({ port: 80, public: true });
+		let _ = caddyPod.Port({ port: 443, public: true });
+		let _ = zone.AAAARecord({
+			name: edge.dns,
+			addresses: [caddyPod.address],
+		});
+		if (edge.internetAddress != nil)
+			zone.ARecord({
+				name: edge.dns,
+				addresses: [edge.internetAddress.address],
+			}),
+]
