@@ -1,4 +1,4 @@
-skyr.emilbroman.me {
+{$DOMAIN} {
   reverse_proxy {
     dynamic a {
       name int.www.skyr.emilbroman.me
