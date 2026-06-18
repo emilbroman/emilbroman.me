@@ -96,7 +96,7 @@ let edges: [{
 				mounts: #{
 					"/data": {
 						volume: Container.PersistentVolume({
-							region: "oregon",
+							region: edge.region,
 							name: "caddy-data",
 							size: 1024 * 1024 * 20,
 						}),
