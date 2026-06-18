@@ -1,7 +1,7 @@
 {$DOMAIN} {
   reverse_proxy {
     dynamic a {
-      name int.www.skyr.emilbroman.me
+      name www.web.internal
       port 80
       refresh 5s
     }

@@ -32,9 +32,6 @@ let rs = Rollout.ReplicaSet({
 	replica: fn(i)
 		let pod = Container.Pod({
 			name: "web-{i + 1}",
-			//region: if (i >= 5) "oregon" else "stockholm",
-
-
 			containers: [{
 				image: img.fullname,
 				cpu: 50,
@@ -58,8 +55,8 @@ let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
 })
 
-zone.ARecord({
-	name: "int.www",
+network.dns.ARecord({
+	name: "www",
 	addresses: [for (replica in rs.replicas) replica.address],
 	ttl: {},
 })
