@@ -90,7 +90,7 @@ let edges: [{
 		let caddyPod = Container.Pod({
 			region: edge.region,
 			name: "caddy",
-			internetAddress,
+			internetAddress: edge.internetAddress,
 			containers: [{
 				image: caddy.fullname,
 				mounts: #{
