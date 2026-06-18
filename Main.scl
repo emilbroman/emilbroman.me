@@ -48,7 +48,7 @@ let rs = Rollout.ReplicaSet({
 					},
 				},
 			}],
-			network,
+			networks: #{ "net0": network },
 		});
 		let port = pod.Port({ port: 80 });
 		{ address: Option.unwrap(pod.innerAddress), port: port.port },
@@ -111,7 +111,7 @@ let edges: [{
 					"DOMAIN": edge.domain,
 				},
 			}],
-			network,
+			networks: #{ "net0": network },
 		});
 		let _ = caddyPod.Port({ port: 80, public: true });
 		let _ = caddyPod.Port({ port: 443, public: true });
