@@ -63,7 +63,6 @@ network.dns.ARecord({
 
 let internetAddress = Container.InternetAddress({
 	name: "ingress",
-	region: "oregon",
 })
 
 let edges: [{
@@ -71,19 +70,12 @@ let edges: [{
 	region: Str,
 	dns: Str,
 	domain: Str,
-}] = [
-	{
-		internetAddress,
-		region: "oregon",
-		dns: "us",
-		domain: "us.{zone.domain}",
-	},
-	{
-		region: "stockholm",
-		dns: "@",
-		domain: zone.domain,
-	},
-]
+}] = [{
+	internetAddress,
+	region: "stockholm",
+	dns: "@",
+	domain: zone.domain,
+}]
 
 [
 	for (edge in edges)
