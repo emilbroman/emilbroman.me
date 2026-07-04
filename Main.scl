@@ -57,7 +57,7 @@ let zone = DNS.Zone({
 
 network.dns.ARecord({
 	name: "www",
-	addresses: [for (replica in rs.replicas) replica.address],
+	addresses: [for (replica in rs.members) replica.address],
 	ttl: {},
 })
 
