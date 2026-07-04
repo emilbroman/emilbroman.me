@@ -67,12 +67,11 @@ let internetAddress = Container.InternetAddress({
 
 let edges: [{
 	internetAddress: Container.InternetAddress?,
-	region: Str,
+	region: Str?,
 	dns: Str,
 	domain: Str,
 }] = [{
 	internetAddress,
-	region: "stockholm",
 	dns: "@",
 	domain: zone.domain,
 }]
