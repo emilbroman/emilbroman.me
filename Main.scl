@@ -31,7 +31,7 @@ let rs = Rollout.Group({
 	  for (i in List.range(5))
 		let pod = Container.Pod({
 			name: "web-{i + 1}",
-			containers: [{
+			containers: #{"svc": {
 				image: img.fullname,
 				cpu: 50,
 				memory: 10 * 1024 * 1024,
@@ -43,7 +43,7 @@ let rs = Rollout.Group({
 						volume: Container.ephemeralVolume({}),
 					},
 				},
-			}],
+			}},
 			networks: #{ "net0": network },
 		});
 		let port = pod.Port({ port: 80 });
@@ -82,7 +82,7 @@ let edges: [{
 			region: edge.region,
 			name: "caddy",
 			internetAddress: edge.internetAddress,
-			containers: [{
+			containers: #{ "caddy": {
 				image: caddy.fullname,
 				mounts: #{
 					"/data": {
@@ -98,7 +98,7 @@ let edges: [{
 				env: #{
 					"DOMAIN": edge.domain,
 				},
-			}],
+			}},
 			networks: #{ "net0": network },
 		});
 		let _ = caddyPod.Port({ port: 80, public: true });
