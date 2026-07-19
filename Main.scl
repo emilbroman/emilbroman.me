@@ -6,6 +6,7 @@ import Std/Str
 import Std/Option
 import Std/Path
 import Skyr/Rollout
+import Skyr/Knob
 
 // image
 let img = Container.Image({
@@ -61,9 +62,15 @@ network.dns.ARecord({
 	ttl: {},
 })
 
-let internetAddress = Container.InternetAddress({
-	name: "ingress",
-})
+let internetAddress = if (
+	Knob.Toggle({
+		name: "ipv4",
+		description: "Provision IPv4 and A record in DNS",
+	}).value
+)
+	Container.InternetAddress({
+		name: "ingress",
+	})
 
 let edges: [{
 	internetAddress: Container.InternetAddress?,
