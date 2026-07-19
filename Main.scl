@@ -96,7 +96,7 @@ let edges: [{
 				cpu: 20,
 				memory: 20 * 1024 * 1024,
 				env: #{
-					"DOMAIN": edge.domain,
+					"DOMAIN": .literal(edge.domain),
 				},
 			}},
 			networks: #{ "net0": network },
