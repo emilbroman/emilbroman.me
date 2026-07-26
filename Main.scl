@@ -1,12 +1,12 @@
 import Skyr/Container
 import Skyr/DNS
 import Skyr/HTTP
+import Skyr/Knob
+import Skyr/Rollout
 import Std/List
-import Std/Str
 import Std/Option
 import Std/Path
-import Skyr/Rollout
-import Skyr/Knob
+import Std/Str
 
 // image
 let img = Container.Image({
@@ -28,28 +28,31 @@ let network = Container.Network({
 
 let rs = Rollout.Group({
 	name: "web",
-	members: fn() [
-	  for (i in List.range(5))
-		let pod = Container.Pod({
-			name: "web-{i + 1}",
-			containers: #{"svc": {
-				image: img.fullname,
-				cpu: 50,
-				memory: 10 * 1024 * 1024,
-				mounts: #{
-					"/var/cache/nginx": {
-						volume: Container.ephemeralVolume({}),
+	members: fn()
+		[
+			for (i in List.range(5))
+				let pod = Container.Pod({
+					name: "web-{i + 1}",
+					containers: #{
+						"svc": {
+							image: img.fullname,
+							cpu: 50,
+							memory: 10 * 1024 * 1024,
+							mounts: #{
+								"/var/cache/nginx": {
+									volume: Container.ephemeralVolume({}),
+								},
+								"/run": {
+									volume: Container.ephemeralVolume({}),
+								},
+							},
+						},
 					},
-					"/run": {
-						volume: Container.ephemeralVolume({}),
-					},
-				},
-			}},
-			networks: #{ "net0": network },
-		});
-		let port = pod.Port({ port: 80 });
-		{ address: Option.unwrap(pod.networkAddresses["net0"]), port: port.port },
-      ],	
+					networks: #{ "net0": network },
+				});
+				let port = pod.Port({ port: 80 });
+				{ address: Option.unwrap(pod.networkAddresses["net0"]), port: port.port },
+		],
 })
 
 let zone = DNS.Zone({
@@ -89,23 +92,25 @@ let edges: [{
 			region: edge.region,
 			name: "caddy",
 			internetAddress: edge.internetAddress,
-			containers: #{ "caddy": {
-				image: caddy.fullname,
-				mounts: #{
-					"/data": {
-						volume: Container.PersistentVolume({
-							region: edge.region,
-							name: "caddy-data",
-							size: 1024 * 1024 * 20,
-						}),
+			containers: #{
+				"caddy": {
+					image: caddy.fullname,
+					mounts: #{
+						"/data": {
+							volume: Container.PersistentVolume({
+								region: edge.region,
+								name: "caddy-data",
+								size: 1024 * 1024 * 20,
+							}),
+						},
+					},
+					cpu: 20,
+					memory: 20 * 1024 * 1024,
+					env: #{
+						"DOMAIN": .literal(edge.domain),
 					},
 				},
-				cpu: 20,
-				memory: 20 * 1024 * 1024,
-				env: #{
-					"DOMAIN": .literal(edge.domain),
-				},
-			}},
+			},
 			networks: #{ "net0": network },
 		});
 		let _ = caddyPod.Port({ port: 80, public: true });
