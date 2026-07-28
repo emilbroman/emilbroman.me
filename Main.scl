@@ -26,11 +26,17 @@ let network = Container.Network({
 	cidr: "192.168.0.0/24",
 })
 
+let replicas = Knob.Integer({
+	name: "replicas",
+	description: "Number of web pod replicas",
+	default: 5,
+})
+
 let rs = Rollout.Group({
 	name: "web",
 	members: fn()
 		[
-			for (i in List.range(5))
+			for (i in List.range(replicas.value))
 				let pod = Container.Pod({
 					name: "web-{i + 1}",
 					containers: #{
