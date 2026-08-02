@@ -120,8 +120,8 @@ let edges: [{
 			},
 			networks: #{ "net0": network },
 		});
-		let _ = caddyPod.Port({ port: 80, public: true });
-		let _ = caddyPod.Port({ port: 443, public: true });
+		caddyPod.Port({ port: 80, public: true });
+		caddyPod.Port({ port: 443, public: true });
 		let t = zone.AAAARecord({
 			name: edge.dns,
 			addresses: [caddyPod.address],
