@@ -71,7 +71,6 @@ network.dns.ARecord({
 	ttl: {},
 })
 
-// new line
 let internetAddress = if (
 	Knob.Toggle({
 		name: "ipv4",
