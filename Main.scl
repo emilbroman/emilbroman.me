@@ -41,7 +41,7 @@ let rs = Rollout.Group({
 					name: "web-{i + 1}",
 					containers: #{
 						"svc": {
-							image: img.fullname,
+							image: img.url,
 							cpu: 50,
 							memory: 10 * 1024 * 1024,
 							mounts: #{
@@ -100,7 +100,7 @@ let edges: [{
 			internetAddress: edge.internetAddress,
 			containers: #{
 				"caddy": {
-					image: caddy.fullname,
+					image: caddy.url,
 					mounts: #{
 						"/data": {
 							volume: Container.PersistentVolume({
