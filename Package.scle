@@ -3,5 +3,7 @@ import Std/Package
 Package.Manifest
 
 {
-	dependencies: #{},
+	dependencies: #{
+		"Constructs/Ingress": "main",
+	},
 }
