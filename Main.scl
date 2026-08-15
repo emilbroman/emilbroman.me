@@ -47,7 +47,7 @@ let rs = Rollout.Group({
 					},
 				});
 				let port = pod.Port({ port: 80 });
-				{ host: Option.unwrap(pod.networkAddresses["app0"]), port: port.port },
+				{ host: Option.unwrap(pod.networkAddresses["ing0"]), port: port.port },
 		],
 })
 
