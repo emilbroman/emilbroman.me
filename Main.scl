@@ -1,10 +1,11 @@
-import Constructs/Ingress/HTTP
+import Constructs/Ingress/LoadBalancer
 import Skyr/Container
 import Skyr/DNS
 import Skyr/Knob
 import Skyr/Rollout
 import Std/List
 import Std/Path
+import Std/Option
 
 // image
 let img = Container.Image({
@@ -19,6 +20,10 @@ let replicas = Knob.Integer({
 	default: 5,
 })
 
+let net = Container.Network({
+	cidr: "192.168.0.0/24",
+})
+
 let rs = Rollout.Group({
 	name: "web",
 	members: fn()
@@ -26,6 +31,7 @@ let rs = Rollout.Group({
 			for (i in List.range(replicas.value))
 				let pod = Container.Pod({
 					name: "web-{i + 1}",
+					networks: #{ "app0": net },
 					containers: #{
 						"svc": {
 							image: img.url,
@@ -43,7 +49,7 @@ let rs = Rollout.Group({
 					},
 				});
 				let port = pod.Port({ port: 80 });
-				{ host: pod.address, port: port.port },
+				{ host: Option.unwrap(pod.networkAddresses["app0"]), port: port.port },
 		],
 })
 
@@ -51,30 +57,41 @@ let zone = DNS.Zone({
 	domain: "skyr.emilbroman.me",
 })
 
-let ingressReplicas = 3
-
-let ingress = HTTP.LoadBalancer({
+let ingress = LoadBalancer.Proxy({
 	name: "ingress",
-	replicas: ingressReplicas,
-	tls: {
-		directoryUrl: "https://acme-v02.api.letsencrypt.org/directory",
-		agreeToTermsOfService: true,
-		zones: [zone],
+	replicas: 3,
+	replica: {
+		cpu: 100,
+		memory: 1024 * 32,
+	},
+	frontends: #{
+		.http: {
+			mode: .http,
+			port: 80,
+		},
 	},
 })
 
-// LoadBalancer owns these same, idempotent resources and binds them to its pods.
-// Declaring them here as well exposes their addresses for the public DNS record.
-let ingressAddresses = [
-	for (i in List.range(ingressReplicas)) Container.InternetAddress({ name: "ingress-{i}" }),
-]
-
-let dnsRecord = zone.ARecord({
+zone.ARecord({
 	name: "@",
-	addresses: [for (address in ingressAddresses) address.address],
+	addresses: [for (address in ingress.addresses) if (address.ipv4 != nil) address.ipv4],
+})
+
+zone.AAAARecord({
+	name: "@",
+	addresses: [for (address in ingress.addresses) address.ipv6],
+})
+
+let internalDns = net.dns.ARecord({
+	name: "web",
+	addresses: [for (member in rs.members) member.host],
 })
 
 ingress.Rule({
-	match: .hostHeader(zone.domain),
-	backends: rs.members,
+	frontend: .http,
+	matchers: [.host(zone.domain)],
+	backends: [{
+		address: internalDns.fqdn,
+		port: 80,
+	}],
 })
