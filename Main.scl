@@ -22,28 +22,32 @@ let replicas = Knob.Integer({
 	default: 5,
 })
 
+let networks = #{ "ing0": ingress.network }
+
+let containers = #{
+	"svc": {
+		image: img.url,
+		cpu: 50,
+		memory: 10 * 1024 * 1024,
+		mounts: #{
+			"/var/cache/nginx": {
+				volume: Container.ephemeralVolume({}),
+			},
+			"/run": {
+				volume: Container.ephemeralVolume({}),
+			},
+		},
+	},
+}
+
 let rs = Rollout.ReplicaSet({
 	name: "web",
 	count: replicas.value,
 	replica: fn(r)
 		let pod = Container.Pod({
 			name: "web-{r.rev}",
-			networks: #{ "ing0": ingress.network },
-			containers: #{
-				"svc": {
-					image: img.url,
-					cpu: 50,
-					memory: 10 * 1024 * 1024,
-					mounts: #{
-						"/var/cache/nginx": {
-							volume: Container.ephemeralVolume({}),
-						},
-						"/run": {
-							volume: Container.ephemeralVolume({}),
-						},
-					},
-				},
-			},
+			networks,
+			containers,
 		});
 		let port = pod.Port({ port: 80 });
 		{ host: Option.unwrap(pod.networkAddresses["ing0"]), port: port.port },
