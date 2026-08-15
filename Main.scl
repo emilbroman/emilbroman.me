@@ -21,6 +21,7 @@ let replicas = Knob.Integer({
 })
 
 let net = Container.Network({
+	name: "web",
 	cidr: "192.168.0.0/24",
 })
 
