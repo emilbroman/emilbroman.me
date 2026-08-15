@@ -68,6 +68,7 @@ let ingress = LoadBalancer.Proxy({
 		.https: {
 			mode: .http,
 			port: 443,
+			tls: .terminate,
 		},
 	},
 })
@@ -102,7 +103,7 @@ let cert = acme.DNS01Certificate({
 
 let internalDns = ingress.network.dns.ARecord({
 	name: "web",
-	addresses: [for (member in rs.members) member.host],
+	addresses: [for (member in rs.replicas) member.host],
 })
 
 ingress.Rule({
