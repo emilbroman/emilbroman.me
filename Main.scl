@@ -6,6 +6,8 @@ import Skyr/Rollout
 import Std/List
 import Std/Path
 import Std/Option
+import Skyr/PKI
+import Skyr/PKI/ACME
 
 // image
 let img = Container.Image({
@@ -20,11 +22,6 @@ let replicas = Knob.Integer({
 	default: 5,
 })
 
-let net = Container.Network({
-	name: "web",
-	cidr: "192.168.0.0/24",
-})
-
 let rs = Rollout.Group({
 	name: "web",
 	members: fn()
@@ -32,7 +29,7 @@ let rs = Rollout.Group({
 			for (i in List.range(replicas.value))
 				let pod = Container.Pod({
 					name: "web-{i + 1}",
-					networks: #{ "app0": net },
+					networks: #{ "ing0": ingress.network },
 					containers: #{
 						"svc": {
 							image: img.url,
@@ -60,7 +57,6 @@ let zone = DNS.Zone({
 
 let ingress = LoadBalancer.Proxy({
 	name: "ingress",
-	networks: #{ "app0": net },
 	replicas: 3,
 	replica: {
 		cpu: 100,
@@ -70,6 +66,10 @@ let ingress = LoadBalancer.Proxy({
 		.http: {
 			mode: .http,
 			port: 80,
+		},
+		.https: {
+			mode: .http,
+			port: 443,
 		},
 	},
 })
@@ -84,16 +84,38 @@ zone.AAAARecord({
 	addresses: [for (address in ingress.addresses) address.ipv6],
 })
 
-let internalDns = net.dns.ARecord({
+let acme = ACME.Account({
+	name: "emilbroman",
+	agreeToTermsOfService: true,
+	contacts: ["mailto:pki@emilbroman.me"],
+	directoryUrl: "https://acme-v02.api.letsencrypt.org/directory",
+})
+
+let privateKey = PKI.ECDSAPrivateKey({
+	name: "tls",
+	curve: .p256,
+})
+
+let cert = acme.DNS01Certificate({
+	domains: [zone.domain],
+	privateKey: privateKey.pem,
+	zone,
+})
+
+let internalDns = ingress.network.dns.ARecord({
 	name: "web",
 	addresses: [for (member in rs.members) member.host],
 })
 
 ingress.Rule({
-	frontend: .http,
-	matchers: [.host(zone.domain)],
+	frontend: .https,
+	matchers: [.sni(zone.domain)],
 	backends: [{
 		address: internalDns.fqdn,
 		port: 80,
 	}],
+	tls: {
+		chain: cert.certificate.chainPem,
+		privateKey: privateKey.pem,
+	},
 })
