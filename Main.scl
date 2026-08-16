@@ -59,7 +59,7 @@ let zone = DNS.Zone({
 
 let ingress = LoadBalancer.Proxy({
 	name: "ingress",
-	replicas: 3,
+	replicas: 1,
 	replica: {
 		cpu: 100,
 		memory: 32 * 1024 * 1024,
