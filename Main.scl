@@ -118,7 +118,8 @@ ingress.Rule({
 		port: 80,
 	}],
 	tls: {
-		chain: cert.certificate.chainPem,
+		// `chainPem` is the issuers alone, so the leaf goes in front of it.
+		fullChain: "{cert.certificate.pem}{cert.certificate.chainPem}",
 		privateKey: privateKey.pem,
 	},
 })
