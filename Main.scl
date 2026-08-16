@@ -63,6 +63,7 @@ let ingress = LoadBalancer.Proxy({
 	replica: {
 		cpu: 100,
 		memory: 32 * 1024 * 1024,
+		ipv4: true,
 	},
 	frontends: #{
 		.http: {
