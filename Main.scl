@@ -2,12 +2,13 @@ import Constructs/Ingress/LoadBalancer
 import Skyr/Container
 import Skyr/DNS
 import Skyr/Knob
-import Skyr/Rollout
-import Std/List
-import Std/Path
-import Std/Option
 import Skyr/PKI
 import Skyr/PKI/ACME
+import Skyr/Rollout
+import Std/List
+import Std/Option
+import Std/Path
+import Std/Time
 
 // image
 let img = Container.Image({
@@ -118,6 +119,10 @@ ingress.Rule({
 		address: internalDns.fqdn,
 		port: 80,
 	}],
+	healthCheck: {
+		interval: Time.multiply(Time.second, 5),
+		probe: .http("/"),
+	},
 	tls: {
 		// `chainPem` is the issuers alone, so the leaf goes in front of it.
 		fullChain: "{cert.certificate.pem}{cert.certificate.chainPem}",
