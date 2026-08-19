@@ -10,7 +10,6 @@ import Std/Option
 import Std/Path
 import Std/Time
 
-// image
 let img = Container.Image({
 	name: "web",
 	context: /,
