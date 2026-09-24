@@ -22,12 +22,20 @@ let replicas = Knob.Integer({
 	default: 5,
 })
 
+// The web service container's CPU claim, in millicores (1000 = one core).
+// The default preserves the previous hard-coded claim.
+let serviceCpu = Knob.Integer({
+	name: "service-cpu",
+	description: "CPU claim for the web service container, in millicores",
+	default: 50,
+})
+
 let networks = #{ "ing0": ingress.network }
 
 let containers = #{
 	"svc": {
 		image: img.url,
-		cpu: 50,
+		cpu: serviceCpu.value,
 		memory: 10 * 1024 * 1024,
 		mounts: #{
 			"/var/cache/nginx": {
