@@ -2,6 +2,7 @@ import Constructs/Ingress/LoadBalancer
 import Skyr/Container
 import Skyr/DNS
 import Skyr/Knob
+import Skyr/Net
 import Skyr/PKI
 import Skyr/PKI/ACME
 import Skyr/Rollout
@@ -10,10 +11,24 @@ import Std/Option
 import Std/Path
 import Std/Time
 
+// The image build pulls public base images and installs packages, so its
+// builder needs a NIC on a network with a gateway out to the internet.
+let buildNetwork = Net.Network({
+	name: "build",
+	ipv4: "10.42.0.0/24",
+})
+
+let buildGateway = Net.Gateway({
+	name: "build",
+	networks: #{ "build": buildNetwork },
+})
+
 let img = Container.Image({
 	name: "web",
 	context: /,
 	containerfile: Path.read(./Dockerfile),
+	network: buildNetwork,
+	gateway: buildGateway,
 })
 
 let replicas = Knob.Integer({
@@ -30,21 +45,15 @@ let serviceCpu = Knob.Integer({
 	default: 50,
 })
 
-let networks = #{ "ing0": ingress.network }
+// The image comes from this instance's registry, which a pod reaches without
+// a gateway: its one NIC is how the ingress finds it.
+let nics = #{ "ing0": { network: ingress.network } }
 
 let containers = #{
 	"svc": {
 		image: img.url,
 		cpu: serviceCpu.value,
 		memory: 10 * 1024 * 1024,
-		mounts: #{
-			"/var/cache/nginx": {
-				volume: Container.ephemeralVolume({}),
-			},
-			"/run": {
-				volume: Container.ephemeralVolume({}),
-			},
-		},
 	},
 }
 
@@ -54,11 +63,12 @@ let rs = Rollout.ReplicaSet({
 	replica: fn(r)
 		let pod = Container.Pod({
 			name: "web-{r.rev}",
-			networks,
+			// The unpacked image and the container's writable root.
+			scratch: 1024 * 1024 * 1024,
+			nics,
 			containers,
 		});
-		let port = pod.Port({ port: 80 });
-		{ host: Option.unwrap(pod.networkAddresses["ing0"]), port: port.port },
+		{ host: Option.unwrap(pod.nics["ing0"]?.ipv4), port: 80 },
 })
 
 let zone = DNS.Zone({
@@ -114,7 +124,7 @@ let cert = acme.DNS01Certificate({
 	zone,
 })
 
-let internalDns = ingress.network.dns.ARecord({
+let internalDns = ingress.network.dns.A({
 	name: "web",
 	addresses: [for (member in rs.replicas) member.host],
 })
