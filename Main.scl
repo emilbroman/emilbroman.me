@@ -7,6 +7,7 @@ import Skyr/PKI
 import Skyr/PKI/ACME
 import Skyr/Rollout
 import Std/List
+import Std/Num
 import Std/Option
 import Std/Path
 import Std/Time
@@ -141,6 +142,9 @@ ingress.Rule({
 	backends: [{
 		address: internalDns.fqdn,
 		port: 80,
+		// One server per replica: a name is otherwise served by one of its
+		// addresses alone, whatever it resolves to.
+		servers: Num.max(replicas.value, 1),
 	}],
 	healthCheck: {
 		interval: Time.multiply(Time.second, 5),
