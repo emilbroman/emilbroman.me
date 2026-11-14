@@ -29,6 +29,12 @@ let img = Container.Image({
 	containerfile: Path.read(./Dockerfile),
 	network: buildNetwork,
 	gateway: buildGateway,
+	// The default builder (1.5 cores and 2 GiB, before the guest's own
+	// allowance) is larger than a host of this region can place. A build
+	// runs on every push, so it also has to fit beside the pods already
+	// running there.
+	cpu: 750,
+	memory: 480 * 1024 * 1024,
 })
 
 let replicas = Knob.Integer({
