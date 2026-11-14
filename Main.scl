@@ -38,10 +38,13 @@ let img = Container.Image({
 	memory: 480 * 1024 * 1024,
 })
 
+// Every replica is a machine of its own, reserving the guest's allowance on
+// top of what its container claims, and a roll briefly stands two more of
+// them than this: the default leaves a small region room for that.
 let replicas = Knob.Integer({
 	name: "replicas",
 	description: "Number of web pod replicas",
-	default: 5,
+	default: 3,
 })
 
 // The web service container's CPU claim, in millicores (1000 = one core).
