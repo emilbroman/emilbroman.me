@@ -82,7 +82,7 @@ let rs = Rollout.ReplicaSet({
 })
 
 let zone = DNS.Zone({
-	domain: "skyr.emilbroman.me",
+	domain: "emilbroman.me",
 })
 
 let ingress = LoadBalancer.Proxy({
