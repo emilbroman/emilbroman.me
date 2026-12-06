@@ -116,6 +116,41 @@ zone.AAAARecord({
 	addresses: [for (address in ingress.addresses) address.ipv6],
 })
 
+// Bluesky handle verification.
+zone.TXTRecord({
+	name: "_atproto",
+	values: ["did=did:plc:2dsppbxgaljrmbwy2nhlpfjf"],
+})
+
+// Mail is hosted by Fastmail.
+zone.MXRecord({
+	name: "@",
+	exchanges: [
+		{ priority: 10, host: "in1-smtp.messagingengine.com" },
+		{ priority: 20, host: "in2-smtp.messagingengine.com" },
+	],
+})
+
+zone.TXTRecord({
+	name: "@",
+	values: ["v=spf1 include:spf.messagingengine.com ?all"],
+})
+
+[
+	for (n in [1, 2, 3])
+		zone.CNAMERecord({
+			name: "fm{n}._domainkey",
+			target: "fm{n}.{zone.domain}.dkim.fmhosted.com",
+		}),
+]
+
+let dmarcReports = "mailto:dmarc@{zone.domain}"
+
+zone.TXTRecord({
+	name: "_dmarc",
+	values: ["v=DMARC1;p=none;ruf={dmarcReports};rua={dmarcReports}"],
+})
+
 let acme = ACME.Account({
 	name: "emilbroman",
 	agreeToTermsOfService: true,
