@@ -10,6 +10,7 @@ import Std/List
 import Std/Num
 import Std/Option
 import Std/Path
+import Std/Str
 import Std/Time
 
 // The image build pulls public base images and installs packages, so its
@@ -104,7 +105,13 @@ let ingress = LoadBalancer.Proxy({
 			tls: .terminate,
 		},
 	},
+	redirects: #{ "http": "https" },
 })
+
+/// The ingress network. A pod or machine that serves as an origin of the load
+/// balancer attaches a NIC to it and hands the address it was given to
+/// `Origin`.
+export let network = ingress.network
 
 zone.ARecord({
 	name: "@",
@@ -113,6 +120,19 @@ zone.ARecord({
 
 zone.AAAARecord({
 	name: "@",
+	addresses: [for (address in ingress.addresses) address.ipv6],
+})
+
+// Every subdomain resolves to the load balancer, so an `Origin` needs no
+// record in the zone. The https frontend refuses a handshake for a name no rule
+// brought a certificate for, so names without an origin answer nothing.
+zone.ARecord({
+	name: "*",
+	addresses: [for (address in ingress.addresses) if (address.ipv4 != nil) address.ipv4],
+})
+
+zone.AAAARecord({
+	name: "*",
 	addresses: [for (address in ingress.addresses) address.ipv6],
 })
 
@@ -164,13 +184,23 @@ let privateKey = PKI.ECDSAPrivateKey({
 })
 
 let cert = acme.DNS01Certificate({
-	domains: [zone.domain],
+	domains: [zone.domain, "*.{zone.domain}"],
 	privateKey: privateKey.pem,
 	zone,
 })
 
+// Every rule on the https frontend presents this certificate: it covers the
+// apex and every subdomain one level down.
+let tls = {
+	// `chainPem` is the issuers alone, so the leaf goes in front of it.
+	fullChain: "{cert.certificate.pem}{cert.certificate.chainPem}",
+	privateKey: privateKey.pem,
+}
+
+let internalName = "web"
+
 let internalDns = ingress.network.dns.A({
-	name: "web",
+	name: internalName,
 	addresses: [for (member in rs.replicas) member.host],
 })
 
@@ -188,9 +218,66 @@ ingress.Rule({
 		interval: Time.multiply(Time.second, 5),
 		probe: .http("/"),
 	},
-	tls: {
-		// `chainPem` is the issuers alone, so the leaf goes in front of it.
-		fullChain: "{cert.certificate.pem}{cert.certificate.chainPem}",
-		privateKey: privateKey.pem,
-	},
+	tls,
 })
+
+/// Raised by `Origin` for a name it cannot serve.
+export let InvalidOrigin = exception(Str)
+
+/// Names on the ingress network this repository publishes itself.
+let reservedNames = [internalName]
+
+let labelCharacters = "abcdefghijklmnopqrstuvwxyz0123456789-"
+
+let isLabel = fn(name: Str)
+	let length = Str.length(name);
+	length > 0 && length <= 63 && !Str.startsWith(name, "-") && !Str.endsWith(name, "-") && List.all(
+		[for (i in List.range(length)) Str.slice(name, i, i + 1)],
+		fn(c: Str) Str.contains(labelCharacters, c),
+	)
+
+/// Serves `https://<name>.emilbroman.me` from `addresses` on the ingress
+/// network: publishes them as `<name>.ingress.internal` and routes the name's
+/// requests to `port` there. Plain HTTP is redirected to HTTPS.
+///
+/// - `name`: one DNS label — lowercase letters, digits and inner hyphens.
+/// - `port`: the port the origin listens on.
+/// - `addresses`: the origin's addresses on `network`, as its NICs report them.
+/// - `servers`: how many of those addresses are served at once; one when
+///   omitted. Keep it fixed rather than counting `addresses`: the rule follows
+///   the name as its addresses change, but a changed rule restarts the load
+///   balancer for every site behind it.
+/// - `probe`: how to check that an origin is healthy; a TCP connect when
+///   omitted.
+export let Origin = fn(
+	opts: {
+		name: Str,
+		port: Int,
+		addresses: [Str],
+		servers: Int?,
+		probe: LoadBalancer.Probe?,
+	},
+)
+	if (!isLabel(opts.name))
+		raise InvalidOrigin("origin name {opts.name} is not a lowercase DNS label")
+	else if (List.contains(reservedNames, opts.name))
+		raise InvalidOrigin("origin name {opts.name} is reserved")
+	else
+		let record = ingress.network.dns.A({
+			name: opts.name,
+			addresses: opts.addresses,
+		});
+		ingress.Rule({
+			frontend: .https,
+			matchers: [.sni("{opts.name}.{zone.domain}")],
+			backends: [{
+				address: record.fqdn,
+				port: opts.port,
+				servers: opts.servers,
+			}],
+			healthCheck: {
+				interval: Time.multiply(Time.second, 5),
+				probe: opts.probe ?? .connect,
+			},
+			tls,
+		})
